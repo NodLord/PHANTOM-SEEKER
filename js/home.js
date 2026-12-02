@@ -1,5 +1,5 @@
 (() => {
-  // V0.4.32.1 // REGISTRATION MANAGEMENT + ROLE EXPANSION. Existing V0.4.4 layout CSS remains the base.
+  // V0.4.32.3 // DEPARTURE COUNTDOWN. Registration management + starfield cache remain unchanged.
   if (!document.querySelector('link[data-phantom-v044="home"]')) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -14,6 +14,60 @@
     registrationLink.href = "css/registration-v04321.css";
     registrationLink.dataset.phantomV04321 = "registration";
     document.head.appendChild(registrationLink);
+  }
+
+  // -------------------------------------------------------------------
+  // DEPARTURE COUNTDOWN UI // V0.4.32.3
+  // -------------------------------------------------------------------
+  if (!document.querySelector('style[data-phantom-countdown-v04323]')) {
+    const countdownStyle = document.createElement("style");
+    countdownStyle.dataset.phantomCountdownV04323 = "true";
+    countdownStyle.textContent = `
+      #departure-countdown.departure-countdown {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: .14em .30em;
+        margin-top: .12em;
+        font-size: clamp(1.08rem, 1.38vw, 1.72rem);
+        line-height: 1.05;
+        white-space: normal;
+      }
+      #departure-countdown .countdown-unit {
+        display: inline-flex;
+        align-items: baseline;
+        gap: .13em;
+        white-space: nowrap;
+      }
+      #departure-countdown .countdown-value {
+        font: inherit;
+        font-weight: 850;
+        letter-spacing: .015em;
+      }
+      #departure-countdown .countdown-label {
+        font-style: normal;
+        font-size: .43em;
+        font-weight: 800;
+        letter-spacing: .13em;
+        opacity: .68;
+      }
+      #departure-countdown .countdown-separator {
+        font-size: .54em;
+        opacity: .24;
+      }
+      #departure-countdown.departure-open {
+        display: block;
+        font-size: clamp(1.15rem, 1.55vw, 1.9rem);
+        letter-spacing: .045em;
+      }
+      @media (max-width: 760px) {
+        #departure-countdown.departure-countdown {
+          font-size: 1.08rem;
+          gap: .20em .28em;
+        }
+      }
+    `;
+    document.head.appendChild(countdownStyle);
   }
 
   // -------------------------------------------------------------------
@@ -50,8 +104,8 @@
         <div>
           <h2>FINAL PREPARATIONS</h2>
           <p>
-            Phantom Seeker is in its final preparation phase. The exact departure date is not locked yet,
-            but the fleet is expected to leave in approximately one week.
+            Phantom Seeker is in its final preparation phase. The fleet is scheduled to depart on
+            Saturday, 12 December 2026 at 21:00 CET (20:00 UTC).
           </p>
         </div>
         <div class="status-signal"><span></span> PRE-DEPARTURE</div>
@@ -60,8 +114,16 @@
       <div class="status-grid">
         <article class="status-card">
           <span class="status-label">TARGET DEPARTURE</span>
-          <strong>~ 1 WEEK</strong>
-          <small>FINAL DATE // TBA</small>
+          <strong id="departure-countdown" class="departure-countdown" data-departure-at="2026-12-12T21:00:00+01:00" aria-label="Time remaining until expedition departure">
+            <span class="countdown-unit"><b class="countdown-value" data-countdown-days>--</b><em class="countdown-label">DAYS</em></span>
+            <span class="countdown-separator">·</span>
+            <span class="countdown-unit"><b class="countdown-value" data-countdown-hours>--</b><em class="countdown-label">HOURS</em></span>
+            <span class="countdown-separator">·</span>
+            <span class="countdown-unit"><b class="countdown-value" data-countdown-minutes>--</b><em class="countdown-label">MIN</em></span>
+            <span class="countdown-separator">·</span>
+            <span class="countdown-unit"><b class="countdown-value" data-countdown-seconds>--</b><em class="countdown-label">SEC</em></span>
+          </strong>
+          <small>12 DEC 2026 // 21:00 CET // 20:00 UTC</small>
         </article>
 
         <article class="status-card">
@@ -93,6 +155,51 @@
 
     const hero = document.querySelector(".hero");
     hero?.insertAdjacentElement("afterend", section);
+  }
+
+  // -------------------------------------------------------------------
+  // OFFICIAL DEPARTURE COUNTDOWN // V0.4.32.3
+  // Fixed instant: 12 Dec 2026, 21:00 CET = 20:00 UTC.
+  // The explicit +01:00 offset guarantees the same countdown worldwide.
+  // -------------------------------------------------------------------
+  const departureCountdown = document.getElementById("departure-countdown");
+  if (departureCountdown) {
+    const departureAt = Date.parse(departureCountdown.dataset.departureAt || "2026-12-12T21:00:00+01:00");
+    const daysNode = departureCountdown.querySelector("[data-countdown-days]");
+    const hoursNode = departureCountdown.querySelector("[data-countdown-hours]");
+    const minutesNode = departureCountdown.querySelector("[data-countdown-minutes]");
+    const secondsNode = departureCountdown.querySelector("[data-countdown-seconds]");
+    let departureTimer = 0;
+
+    const updateDepartureCountdown = () => {
+      const remaining = departureAt - Date.now();
+      if (!Number.isFinite(remaining) || remaining <= 0) {
+        if (departureTimer) window.clearInterval(departureTimer);
+        departureCountdown.classList.add("departure-open");
+        departureCountdown.textContent = "DEPARTURE WINDOW OPEN";
+        departureCountdown.setAttribute("aria-label", "Expedition departure window is open");
+        return;
+      }
+
+      const totalSeconds = Math.floor(remaining / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      if (daysNode) daysNode.textContent = String(days);
+      if (hoursNode) hoursNode.textContent = String(hours);
+      if (minutesNode) minutesNode.textContent = String(minutes);
+      if (secondsNode) secondsNode.textContent = String(seconds);
+
+      departureCountdown.setAttribute(
+        "aria-label",
+        `${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds until expedition departure`
+      );
+    };
+
+    updateDepartureCountdown();
+    departureTimer = window.setInterval(updateDepartureCountdown, 1000);
   }
 
   // -------------------------------------------------------------------

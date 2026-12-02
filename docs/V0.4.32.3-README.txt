@@ -1,0 +1,38 @@
+PHANTOM SEEKER V0.4.32.3 // OFFICIAL DEPARTURE COUNTDOWN
+=========================================================
+
+BASE
+----
+Built directly from V0.4.32.2.1.
+
+TARGET
+------
+Saturday, 12 December 2026 at 21:00 CET (UTC+1).
+Equivalent universal instant: 20:00 UTC.
+
+CHANGES
+-------
+- Replaces TARGET DEPARTURE "~ 1 WEEK" with a live countdown.
+- Displays DAYS / HOURS / MIN / SEC.
+- Updates once per second only. No requestAnimationFrame or canvas work.
+- Uses an explicit ISO-8601 offset: 2026-12-12T21:00:00+01:00.
+  This guarantees that commanders worldwide see the same remaining time.
+- Replaces the old "date not locked" copy with the official launch date.
+- Adds the absolute reference under the timer:
+  12 DEC 2026 // 21:00 CET // 20:00 UTC
+- At zero, the countdown stops and displays DEPARTURE WINDOW OPEN.
+
+UNCHANGED
+---------
+- V0.4.32.2 Starfield Cache Core and its performance fix.
+- Nebula rendering / seed 430030.
+- Registration Terminal / Management / Security.
+- Ships, FSD, galaxies, clusters, star systems, film grain, route map.
+
+FILES
+-----
+Replace:
+- js/home.js
+
+The included index.html and home-space-v0432-2.js are unchanged from the base
+and are included only so the patch can be dropped over the previous package.
